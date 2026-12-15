@@ -1,4 +1,13 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    session,
+    jsonify,
+)
 import os
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
@@ -29,6 +38,19 @@ class User(db.Model):
 @app.route("/")
 def home():
     return "FLASK_SQLLITE+SQLALCHEMY is working"
+
+
+@app.route("/create-user", methods=["POST"])
+def create_user():
+    # user = User(name="Rahul", email="rahul@gmail.com", age=25)
+    data = request.get_json()
+    name = data.get("name")
+    email = data.get("email")
+    age = data.get("age")
+    user = User(name=name, email=email, age=age)
+    db.session.add(user)
+    db.session.commit()
+    return jsonify({"message": "User created successfully!", "user_id": user.id})
 
 
 # app.secret_key = os.getenv("SECRET_KEY")  # default_value
@@ -129,6 +151,10 @@ def home():
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
+        # user = User(name="Mohit", email="mohit@gmail.com", age=30)
+        # db.session.add(user)
+        # db.session.commit()
+        # print("user created succesfully")
     app.run(
         debug=True  # debug=false to check 500 error
     )  # once you start application, it will automatically run unless you dont manually end
