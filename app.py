@@ -53,6 +53,55 @@ def create_user():
     return jsonify({"message": "User created successfully!", "user_id": user.id})
 
 
+@app.route("/getUsers", methods=["GET"])
+def get_users():
+    users = User.query.all()
+    users_data = []
+    for user in users:
+        users_data.append(
+            {"id": user.id, "name": user.name, "email": user.email, "age": user.age}
+        )
+    return jsonify(users_data)
+
+
+@app.route("/getUser/<int:id>", methods=["GET"])
+def getUser(id):
+    user = db.get_or_404(User, id)
+    return jsonify(
+        {"id": user.id, "name": user.name, "email": user.email, "age": user.age}
+    )
+
+
+@app.route("/users1")
+def users():
+    users = User.query.all()
+    return render_template("users.html", users=users)
+
+
+@app.route("/users/<int:id>", methods=["PATCH"])
+def updated_user(id):
+    data = request.get_json()
+    user = db.get_or_404(User, id)
+    if "name" in data:
+        user.name = data["name"]
+    if "email" in data:
+        user.email = data["email"]
+    if "age" in data:
+        user.age = data["age"]
+    db.session.commit()
+    return jsonify(
+        {
+            "message": "User data updated succesfully",
+            "user": {
+                "id": user.id,
+                "name": user.name,
+                "email": user.email,
+                "age": user.age,
+            },
+        }
+    )
+
+
 # app.secret_key = os.getenv("SECRET_KEY")  # default_value
 # app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")  # standard practicr
 # UPLOAD_FOLDER = "uploads"
